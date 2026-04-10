@@ -1,0 +1,243 @@
+{
+  "info": {
+    "_postman_id": "ba85fc30-f3e9-40a9-a137-6817f59bf14b",
+    "name": "Notes API",
+    "description": "### A secure RESTful API for managing personal notes\n\n- Includes authentication, authorization, pagination and search functionality\n    \n- Each user can only access their own notes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52437339",
+    "_collection_link": "https://go.postman.co/collection/52437339-ba85fc30-f3e9-40a9-a137-6817f59bf14b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth End-points",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Yel_loeBaby\",\r\n    \"email\": \"yel_lowbaby@mail.com\",\r\n    \"password\": \"123456\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Registers a new user\n\n- Requires name, email and password\n    \n- Returns success message upon successful registration"
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"yel_lowbaby@mail.com\",\r\n    \"password\": \"123456\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Authenticates user and returns a JWT token\n\n- Token must be used for all protected routes"
+          },
+          "response": []
+        }
+      ],
+      "description": "End-points for registering and logging in of users"
+    },
+    {
+      "name": "Notes End-points",
+      "item": [
+        {
+          "name": "Create Notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZDkxNDE0NzJjMGY2Y2I4YWRkNWE4MiIsImlhdCI6MTc3NTgzNDI4MCwiZXhwIjoxNzc1OTIwNjgwfQ.Sm6P27dTDg50BACGuqK4Kexzg1tBFBtDUs9ATHdleRM",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"Yel_lowBaby's second note\",\r\n    \"content\": \"Owned by Yel_lowBaby\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/notes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "notes"
+              ]
+            },
+            "description": "Creates a new note for the authenticated user\n\n- Requires title and content\n    \n- User is automatically attached via token"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notes",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZDkxNDE0NzJjMGY2Y2I4YWRkNWE4MiIsImlhdCI6MTc3NTgzNDI4MCwiZXhwIjoxNzc1OTIwNjgwfQ.Sm6P27dTDg50BACGuqK4Kexzg1tBFBtDUs9ATHdleRM",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/notes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "notes"
+              ]
+            },
+            "description": "Retrieves notes belonging to the authenticated user\n\n- Supports pagination and search using query parameters\n    \n- \"query\": {\n    \n\n\"page\": \"Page number for pagination\",\n\n\"search\", \"Keyword to search note titles\"\n\n}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Notes",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZDkxNDE0NzJjMGY2Y2I4YWRkNWE4MiIsImlhdCI6MTc3NTgzNTIyNCwiZXhwIjoxNzc1OTIxNjI0fQ.tNxrLP8jDRDJ5cE5rUEqWVMEPEh1dcxCuezjHPs4rwc",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"Yel_lowBaby's second note\",\r\n    \"content\": \"Owned by Yel_lowBaby\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/notes/69d9177e72c0f6cb8add5a8f",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "notes",
+                "69d9177e72c0f6cb8add5a8f"
+              ]
+            },
+            "description": "Updates an existing note\n\n- Only the owner of the note can update it"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Notes",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZDkxNDE0NzJjMGY2Y2I4YWRkNWE4MiIsImlhdCI6MTc3NTgzNDI4MCwiZXhwIjoxNzc1OTIwNjgwfQ.Sm6P27dTDg50BACGuqK4Kexzg1tBFBtDUs9ATHdleRM",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\": \"Yel_lowBaby's first note\",\r\n    \"content\": \"Owned by Yel_lowBabe\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/notes/69d914ca72c0f6cb8add5a85",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "notes",
+                "69d914ca72c0f6cb8add5a85"
+              ]
+            },
+            "description": "Deletes a note by ID\n\n- Only the owner of the note can delete it"
+          },
+          "response": []
+        }
+      ],
+      "description": "Handles all notes-related operations including CRUD"
+    }
+  ]
+}

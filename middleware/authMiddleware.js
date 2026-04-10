@@ -1,32 +1,28 @@
 const jwt = require('jsonwebtoken');
 
 module.exports = (req, res, next) => {
-  console.log("🔥 AUTH HIT 🔥");
+    console.log("Auth middleware running");
 
-  let token = req.header('Authorization');
-  console.log("RAW TOKEN:", token);
+let token = req.header('Authorization');
 
-  if (!token) {
-    return res.status(401).json({ message: "No token" });
-  }
+if (!token) {
+    return res.status(401).json({ message: "No token, access denied" });
+}
 
-  try {
-    // Remove Bearer
+try {
     if (token.startsWith("Bearer ")) {
-      token = token.split(" ")[1];
+        token = token.split(" ")[1];
     }
 
-    console.log("CLEAN TOKEN:", token);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const decoded = jwt.verify(token, "secretkey");
-    console.log("DECODED:", decoded);
+    console.log("Decoded user:", decoded);
 
-    // 🔥 THIS IS THE MOST IMPORTANT LINE
-    req.user = { id: decoded.id };
+    req.user = decoded;
 
     next();
-  } catch (error) {
-    console.error("JWT ERROR:", error.message);
+} catch(error) {
+    console.error(error.message);
     res.status(401).json({ message: "Invalid token" });
-  }
+}
 };

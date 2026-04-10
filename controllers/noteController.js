@@ -1,81 +1,109 @@
 const Note = require('../models/Note');
+const mongoose = require("mongoose");
 
 exports.getNotes = async (req, res) => {
     try {
-    const notes = await Note.find({ user: req.user });
-    res.json({
-        success: true, 
-        data: notes
-    });
+        const keyword = req.query.search
+            ? {
+                title: { $regex: req.query.search, $options: "i" }
+        }
+        : {};
+        
+        const page = parseInt(req.query.page) || 1;
+        const limit = 5;
+
+        const notes = await Note.find({
+            user: new mongoose.Types.ObjectId(req.user.id),
+            ...keyword
+        })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .sort({ createdAt: -1 });
+        
+
+        res.json({
+            success: true,
+            count: notes.length,
+            page,
+            data: notes
+        });
     } catch (error) {
-    res.status(500).json({ message: error.message });
+        console.error(error);
+        res.status(500).json({ message: error.message });
     }
 };
 
 exports.createNote = async (req, res) => {
-  try {
-    console.log("USER:", req.user);
+    try {
+        const { title, content } = req.body;
 
-    // 🔥 TEMPORARY SAFETY
-    if (!req.user || !req.user) {
-      return res.status(401).json({ message: "User not authenticated" });
-    }
+        if (!title || !content) {
+            return res.status(401).json({ message: "All fields are required" });
+        }
 
-    const { title, content } = req.body;
+        const newNote = new Note({
+            title,
+            content,
+            user: req.user.id
+        });
 
-    const newNote = new Note({
-      title,
-      content,
-      user: req.user
-    });
+        await newNote.save();
 
-    await newNote.save();
+        res.status(201).json(newNote);
 
-    res.status(201).json(newNote);
-
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: error.message });
-  }
-};
- 
-exports.updateNote = async (req, res) => {
-   try {
-    const id = req.params.id;
-    const note = await Note.findOneAndUpdate(
-       { _id: req.params.id, user: req.user.id },
-        req.body,
-        { new: true }
-    );
-
-    if (!note) {
-        return res.status(404).json({ message: "Note not found"});
-    }
-
-    res.json({
-        success: true,
-        data: note
-   });
     } catch (error) {
-         res.status(500).json({ message: error.message});
-}
+        console.error(error);
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.updateNote = async (req, res) => {
+    try {
+        const note = await Note.findById(req.params.id);
+
+         if (!note) {
+            return res.status(404).json({ message: "Note not found" });
+         }
+
+        if (note.user.toString() !== req.user.id) {
+            return res.status(403).json({ message: "Not authorized" });
+        }
+
+        const updatedNote = await Note.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { returnDocumet: "after" }
+        );
+
+        res.json({
+            success: true,
+            data: updatedNote
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
 
 exports.deleteNote = async (req, res) => {
-   try {
-    const id = req.params.id;
+    try {
+        const note = await Note.findById(
+            req.params.id
+        );
 
-    const note = await Note.findOneAndDelete({
-        _id: req.params.id,
-        user: re.user.id
-    });
+        if (!note) {
+            return res.status(404).json({ message: "Note not found" });
+        }
 
-    if (!note) {
-        return res.status(404).json({ message: "Note not found"});
+        if (note.user.toString() !== req.user.id) {
+            return res.status(403).json({ message: "Not authorized" });
+        }
+
+        await note.deleteOne();
+
+        res.json({ message: "Note deleted successfully" });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
-
-    res.json({ message: "Note deleted successfully"});
-   } catch (error) {
-     res.status(500).json({ message: error.message});
-}
 };
